@@ -55,6 +55,13 @@ func _set_lifted(lifted: bool) -> void:
 	create_tween().tween_property(self, "scale", target, 0.08)
 
 
+## Moves the circle's resting place (when the screen size changes).
+func set_home(new_home: Vector2) -> void:
+	_home = new_home
+	if not _dragging:
+		position = _home
+
+
 func set_colour(new_colour: Color, new_name: String) -> void:
 	colour = new_colour
 	colour_name = new_name
