@@ -1,7 +1,5 @@
 extends Control
 
-func _ready():
-	pass # Replace with function body.
 
-func _on_Button_pressed():
-	get_tree().change_scene("res://Game.tscn")
+func _on_button_pressed() -> void:
+	get_tree().change_scene_to_file("res://Game.tscn")
