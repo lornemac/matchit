@@ -49,6 +49,7 @@ func _ready() -> void:
 	_player.drag_moved.connect(_on_player_drag_moved)
 	_hud.set_score(score)
 	_hud.set_lives(lives)
+	_hud.set_level(level)
 	_new_round()
 
 
@@ -56,7 +57,6 @@ func _process(delta: float) -> void:
 	if _busy:
 		return
 	countdown -= delta
-	_hud.set_time_left(countdown)
 	_ring.fraction = countdown / time_limit
 	var whole := ceili(countdown)
 	if whole != _last_whole_second:
@@ -80,7 +80,6 @@ func _new_round() -> void:
 	_player.set_colour(colours[target], names[target])
 	countdown = time_limit
 	_last_whole_second = ceili(countdown)
-	_hud.set_time_left(countdown)
 	_ring.fraction = 1.0
 	# The segments change colour one after another, as in the 2023 version.
 	for i in _segments.size():
@@ -140,6 +139,7 @@ func _successful_match(segment: Polygon2D, at: Vector2) -> void:
 	await _player.play_pop(true)
 	if new_level != level:
 		level = new_level
+		_hud.set_level(level)
 		await _show_banner("Level %d" % level)
 	await _new_round()
 	_busy = false
