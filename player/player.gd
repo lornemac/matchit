@@ -4,9 +4,12 @@ extends Node2D
 ## matches. It reports where it was let go and the board decides what happens.
 
 signal dropped(global_drop_position: Vector2)
+signal drag_moved(global_position_now: Vector2)
 
 const GRAB_RADIUS := 50.0
 const SPRITE_SCALE := Vector2(0.5, 0.5)
+## How much bigger the circle gets while it's held, so it feels picked up.
+const LIFT_SCALE := 1.15
 
 var colour := Color.WHITE
 var colour_name := ""
@@ -34,14 +37,22 @@ func _unhandled_input(event: InputEvent) -> void:
 		if event.pressed and global_position.distance_to(pointer) <= GRAB_RADIUS:
 			_dragging = true
 			_grab_offset = global_position - pointer
+			_set_lifted(true)
 			get_viewport().set_input_as_handled()
 		elif not event.pressed and _dragging:
 			_dragging = false
+			_set_lifted(false)
 			get_viewport().set_input_as_handled()
 			dropped.emit(global_position)
 	elif event is InputEventMouseMotion and _dragging:
 		global_position = get_global_mouse_position() + _grab_offset
+		drag_moved.emit(global_position)
 		get_viewport().set_input_as_handled()
+
+
+func _set_lifted(lifted: bool) -> void:
+	var target := Vector2.ONE * (LIFT_SCALE if lifted else 1.0)
+	create_tween().tween_property(self, "scale", target, 0.08)
 
 
 func set_colour(new_colour: Color, new_name: String) -> void:
@@ -57,20 +68,23 @@ func is_dragging() -> bool:
 
 ## Lets go of the circle (for example when the timer runs out mid-drag).
 func cancel_drag() -> void:
-	_dragging = false
+	if _dragging:
+		_dragging = false
+		_set_lifted(false)
 
 
 ## Slides back to the centre without any fuss (dropped on no segment).
 func return_home() -> void:
 	var tween := create_tween()
-	tween.tween_property(self, "position", _home, 0.15).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	tween.tween_property(self, "position", _home, 0.15) \
+		.set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 
 
 ## Pops and fades the circle, then puts it back in the centre.
 ## Matches the 2020 "success" animation: scale 0.5 -> 1 -> 0.5, then fade out.
 func play_pop(with_sound: bool) -> void:
 	locked = true
-	_dragging = false
+	cancel_drag()
 	if with_sound:
 		_sound.play()
 	var tween := create_tween()
@@ -82,3 +96,13 @@ func play_pop(with_sound: bool) -> void:
 	position = _home
 	_sprite.modulate.a = 1.0
 	locked = false
+
+
+## Shakes the circle side to side (wrong segment or out of time).
+func play_shake() -> void:
+	var label_x := _label.position.x
+	var tween := create_tween()
+	for offset in [8.0, -8.0, 6.0, -6.0, 0.0]:
+		tween.tween_property(_sprite, "position:x", offset, 0.04)
+		tween.parallel().tween_property(_label, "position:x", label_x + offset, 0.04)
+	await tween.finished
