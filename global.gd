@@ -1,6 +1,4 @@
 extends Node
 
-var score = 0
-
-func _ready():
-	pass # Replace with function body.
+## Score from the last game, shown on the game over screen.
+var score := 0

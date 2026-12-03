@@ -1,0 +1,7 @@
+# Godot 4 cache and import data
+.godot/
+/android/
+*.apk
+*.aab
+*.keystore
+export_credentials.cfg
