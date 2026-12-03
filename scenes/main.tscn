@@ -1,0 +1,179 @@
+[gd_scene load_steps=11 format=2]
+
+[ext_resource path="res://player/Player.tscn" type="PackedScene" id=1]
+[ext_resource path="res://scenes/main.gd" type="Script" id=2]
+[ext_resource path="res://256px-White_Circle.svg.png" type="Texture" id=3]
+[ext_resource path="res://Control.tscn" type="PackedScene" id=4]
+[ext_resource path="res://impactGlass_heavy_000.ogg" type="AudioStream" id=5]
+[ext_resource path="res://impactMining_000.ogg" type="AudioStream" id=6]
+
+[sub_resource type="CircleShape2D" id=1]
+radius = 100.0
+
+[sub_resource type="CircleShape2D" id=2]
+radius = 70.0
+
+[sub_resource type="CircleShape2D" id=3]
+radius = 100.0
+
+[sub_resource type="CircleShape2D" id=4]
+radius = 70.0
+
+[node name="Gameboard" type="Node2D"]
+script = ExtResource( 2 )
+
+[node name="RightArea" type="Area2D" parent="."]
+
+[node name="CollisionPolygon2D" type="CollisionPolygon2D" parent="RightArea"]
+position = Vector2( -2.52107, 0 )
+scale = Vector2( 1.00568, 1 )
+polygon = PoolVector2Array( 396.329, 38.6445, 304.537, 158.121, 307.087, 387.642, 401.644, 520.206 )
+
+[node name="RightAreaPoly" type="Polygon2D" parent="RightArea" groups=[
+"areas",
+]]
+color = Color( 0.419608, 0.611765, 0.270588, 1 )
+polygon = PoolVector2Array( 417.026, 6.49763, 260.68, 210.158, 260.532, 333.721, 414.758, 534.744 )
+
+[node name="Label" type="Label" parent="RightArea/RightAreaPoly"]
+visible = false
+margin_left = 315.134
+margin_top = 272.058
+margin_right = 355.134
+margin_bottom = 286.058
+__meta__ = {
+"_edit_use_anchors_": false
+}
+
+[node name="TopArea" type="Area2D" parent="."]
+
+[node name="CollisionPolygon2D" type="CollisionPolygon2D" parent="TopArea"]
+position = Vector2( 421.642, -289.35 )
+polygon = PoolVector2Array( -402.869, 291.088, -285.615, 449.523, -148.415, 452.087, -16.0838, 292.564 )
+
+[node name="TopAreaPoly" type="Polygon2D" parent="TopArea" groups=[
+"areas",
+]]
+position = Vector2( -234.004, -278.811 )
+color = Color( 0.615686, 0.129412, 0.682353, 1 )
+polygon = PoolVector2Array( 240.675, 242.233, 424.315, 500.688, 453.788, 496.154, 639.694, 246.767 )
+
+[node name="Label" type="Label" parent="TopArea/TopAreaPoly"]
+visible = false
+margin_left = 419.911
+margin_top = -151.948
+margin_right = 459.911
+margin_bottom = -137.948
+custom_colors/font_color = Color( 0, 0, 0, 1 )
+__meta__ = {
+"_edit_use_anchors_": false
+}
+
+[node name="BottomArea" type="Area2D" parent="."]
+
+[node name="CollisionPolygon2D" type="CollisionPolygon2D" parent="BottomArea"]
+visible = false
+position = Vector2( -235.656, -357.957 )
+polygon = PoolVector2Array( 366.298, 750.728, 512.474, 748.163, 637.671, 903.012, 237.6, 913.346 )
+
+[node name="BottomAreaPoly" type="Polygon2D" parent="BottomArea" groups=[
+"areas",
+]]
+position = Vector2( -4.53436, 553.185 )
+color = Color( 0.309804, 0.298039, 0.631373, 1 )
+polygon = PoolVector2Array( 388.841, 1.45214, 26.9056, 1.45214, 185.776, -222.485, 231.119, -222.485 )
+
+[node name="Label" type="Label" parent="BottomArea/BottomAreaPoly"]
+visible = false
+margin_left = 185.906
+margin_top = 464.766
+margin_right = 225.906
+margin_bottom = 478.766
+__meta__ = {
+"_edit_use_anchors_": false
+}
+
+[node name="LeftArea" type="Area2D" parent="."]
+
+[node name="CollisionPolygon2D" type="CollisionPolygon2D" parent="LeftArea"]
+polygon = PoolVector2Array( 98.5864, 147.863, 101.151, 387.642, 0.0963745, 539.693, -1.37988, 7.93802 )
+
+[node name="LeftAreaPoly" type="Polygon2D" parent="LeftArea" groups=[
+"areas",
+]]
+position = Vector2( 0, -2 )
+color = Color( 0.666667, 0.235294, 0.235294, 1 )
+polygon = PoolVector2Array( 145.573, 207.412, 145.573, 337.501, -29.6036, 568.484, -25.0693, -20.9753 )
+
+[node name="Label" type="Label" parent="LeftArea/LeftAreaPoly"]
+visible = false
+margin_left = 29.473
+margin_top = 249.12
+margin_right = 69.473
+margin_bottom = 263.12
+__meta__ = {
+"_edit_use_anchors_": false
+}
+
+[node name="Line2D2" type="Line2D" parent="."]
+position = Vector2( -233.005, 271.84 )
+points = PoolVector2Array( 210.248, 312.365, 435.398, 8.63055, 671.086, 320.22 )
+default_color = Color( 0.8, 0.8, 0.8, 1 )
+
+[node name="Line2D" type="Line2D" parent="."]
+position = Vector2( -235.656, -360.957 )
+points = PoolVector2Array( 210.248, 312.365, 438.049, 623.953, 671.086, 320.22 )
+default_color = Color( 0.8, 0.8, 0.8, 1 )
+
+[node name="Sprite2" type="Sprite" parent="."]
+position = Vector2( 201.476, 276.78 )
+scale = Vector2( 0.818449, 0.818449 )
+texture = ExtResource( 3 )
+
+[node name="Sprite" type="Sprite" parent="."]
+position = Vector2( 201.783, 276.067 )
+scale = Vector2( 0.610393, 0.610393 )
+texture = ExtResource( 3 )
+
+[node name="Player" parent="." instance=ExtResource( 1 )]
+position = Vector2( 200, 275 )
+
+[node name="Control" parent="." instance=ExtResource( 4 )]
+anchor_left = 1.0
+margin_left = -211.733
+margin_top = 248.179
+margin_right = -211.733
+margin_bottom = 248.179
+
+[node name="tick" type="AudioStreamPlayer" parent="."]
+stream = ExtResource( 6 )
+
+[node name="AudioStreamPlayer" type="AudioStreamPlayer" parent="."]
+stream = ExtResource( 5 )
+
+[node name="TouchScreenButtonUp" type="TouchScreenButton" parent="."]
+position = Vector2( 103.328, -0.414337 )
+shape = SubResource( 1 )
+action = "up"
+
+[node name="TouchScreenButtonRight" type="TouchScreenButton" parent="."]
+position = Vector2( 276.024, 196.475 )
+shape = SubResource( 2 )
+action = "right"
+
+[node name="TouchScreenButtonDown" type="TouchScreenButton" parent="."]
+position = Vector2( 100.634, 357.489 )
+shape = SubResource( 3 )
+action = "down"
+
+[node name="TouchScreenButtonLeft" type="TouchScreenButton" parent="."]
+position = Vector2( -9.58416, 204.143 )
+shape = SubResource( 4 )
+action = "left"
+[connection signal="timeout" from="." to="." method="_on_Gameboard_timeout"]
+[connection signal="area_entered" from="RightArea" to="Player" method="_on_RightArea_area_entered"]
+[connection signal="body_entered" from="RightArea" to="." method="_on_RightArea_body_entered"]
+[connection signal="body_entered" from="TopArea" to="." method="_on_TopArea_body_entered"]
+[connection signal="body_entered" from="BottomArea" to="." method="_on_Area2D2_body_entered"]
+[connection signal="body_entered" from="BottomArea" to="." method="_on_BottomArea_body_entered"]
+[connection signal="body_entered" from="LeftArea" to="." method="_on_LeftArea_body_entered"]
