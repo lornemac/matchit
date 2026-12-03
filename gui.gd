@@ -7,6 +7,9 @@ const DOT_TEXTURE := preload("res://circle_with_border_100_100.png")
 const DOT_SIZE := Vector2(20, 20)
 const LIFE_COLOUR := Color(1, 0.3, 0.4, 1)
 const LOST_COLOUR := Color(1, 1, 1, 0.15)
+## Height of the score card, and its gap from the screen edges.
+const CARD_HEIGHT := 116.0
+const CARD_MARGIN := 12.0
 
 var _dots: Array[TextureRect] = []
 var _lives := MAX_LIVES
@@ -28,6 +31,21 @@ func _ready() -> void:
 		dot.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		_dot_row.add_child(dot)
 		_dots.append(dot)
+
+
+## Stretches the bar across the screen and sits the card just above
+## `bottom_inset` (the part of the screen hidden by a gesture bar or rounded corners).
+func fit(screen_size: Vector2, bottom_inset: float) -> void:
+	position = Vector2.ZERO
+	size = screen_size
+	var card: Control = $Card
+	card.offset_bottom = -CARD_MARGIN - bottom_inset
+	card.offset_top = card.offset_bottom - CARD_HEIGHT
+
+
+## Where the top of the score card is, in screen coordinates.
+func card_top() -> float:
+	return size.y + $Card.offset_top
 
 
 func set_score(value: int) -> void:

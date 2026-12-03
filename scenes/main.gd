@@ -17,6 +17,11 @@ const TIME_DECAY := 0.97
 const DEAD_ZONE_RADIUS := 72.0
 const SEGMENT_REVEAL_DELAY := 0.1
 const HOVER_BRIGHTNESS := 1.25
+## White gap between neighbouring segments (the grey divider line sits in it).
+const SEGMENT_GAP := 12.0
+const DIVIDER_WIDTH := 10.0
+## Space kept between the board and the score card.
+const BOARD_BOTTOM_MARGIN := 8.0
 
 const FONT := preload("res://Modak-Regular.ttf")
 
@@ -35,7 +40,10 @@ var _hovered: Polygon2D = null
 @onready var _player = $Player
 @onready var _hud = $Control
 @onready var _ring = $CountdownRing
-@onready var _centre: Vector2 = $Player.global_position
+## The centre of the board, in board coordinates. Set by _fit_to_screen().
+var _centre := Vector2(200, 275)
+## Half the board's width and height, used to tell which segment a point is in.
+var _half_board := Vector2(200, 275)
 @onready var _segments: Array[Polygon2D] = [
 	$RightArea/RightAreaPoly,
 	$TopArea/TopAreaPoly,
@@ -45,6 +53,8 @@ var _hovered: Polygon2D = null
 
 
 func _ready() -> void:
+	_fit_to_screen()
+	get_viewport().size_changed.connect(_fit_to_screen)
 	_player.dropped.connect(_on_player_dropped)
 	_player.drag_moved.connect(_on_player_drag_moved)
 	_hud.set_score(score)
@@ -89,13 +99,84 @@ func _new_round() -> void:
 		await get_tree().create_timer(SEGMENT_REVEAL_DELAY).timeout
 
 
+## Returns the parts of the screen hidden by a notch, camera hole, gesture bar
+## or rounded corners, in game coordinates: x = top, y = bottom.
+func _screen_insets() -> Vector2:
+	if not OS.has_feature("mobile"):
+		return Vector2.ZERO
+	var game_size := get_viewport_rect().size
+	var window := Rect2(Vector2(DisplayServer.window_get_position()), Vector2(DisplayServer.window_get_size()))
+	var safe := Rect2(DisplayServer.get_display_safe_area())
+	if window.size.y <= 0.0 or safe.size.y <= 0.0:
+		return Vector2.ZERO
+	# With the "expand" stretch aspect the game is scaled evenly to fill the window.
+	var ratio := window.size.y / game_size.y
+	var top := (safe.position.y - window.position.y) / ratio
+	var bottom := (window.end.y - safe.end.y) / ratio
+	return Vector2(maxf(top, 0.0), maxf(bottom, 0.0))
+
+
+## Lays the board out to fill whatever screen it's on: the score card along the
+## bottom, and the four segments filling the rest, meeting at the centre circle.
+func _fit_to_screen() -> void:
+	var screen := get_viewport_rect().size
+	var insets := _screen_insets()
+	_hud.fit(screen, insets.y)
+	var board := Rect2(0.0, insets.x, screen.x, _hud.card_top() - BOARD_BOTTOM_MARGIN - insets.x)
+	_centre = board.get_center()
+	_half_board = board.size / 2.0
+
+	# Each segment is the triangle between one edge of the board and its centre,
+	# shrunk a little so white gaps separate it from its neighbours.
+	var tl := board.position
+	var tr := Vector2(board.end.x, board.position.y)
+	var bl := Vector2(board.position.x, board.end.y)
+	var br := board.end
+	# The outer corners are pushed further out along the diagonals before
+	# shrinking, so the segments still reach the screen edges; then they're
+	# clipped back to the board.
+	var push := func(corner: Vector2) -> Vector2:
+		return corner + (corner - _centre).normalized() * SEGMENT_GAP * 3.0
+	var outer := PackedVector2Array([tl, tr, br, bl])
+	var edges := [
+		[push.call(tr), push.call(br)],  # Right
+		[push.call(tl), push.call(tr)],  # Top
+		[push.call(br), push.call(bl)],  # Bottom
+		[push.call(bl), push.call(tl)],  # Left
+	]
+	for i in _segments.size():
+		var triangle := PackedVector2Array([edges[i][0], edges[i][1], _centre])
+		var shrunk: Array = Geometry2D.offset_polygon(triangle, -SEGMENT_GAP / 2.0)
+		var clipped: Array = Geometry2D.intersect_polygons(shrunk[0], outer) if shrunk else []
+		var segment := _segments[i]
+		segment.position = Vector2.ZERO
+		segment.get_parent().position = Vector2.ZERO
+		segment.polygon = clipped[0] if clipped else triangle
+
+	# Grey divider lines along the two diagonals.
+	for line: Line2D in [$Line2D, $Line2D2]:
+		line.position = Vector2.ZERO
+		line.width = DIVIDER_WIDTH
+	$Line2D.points = PackedVector2Array([tl, br])
+	$Line2D2.points = PackedVector2Array([tr, bl])
+
+	# The white discs, the countdown ring and the circle all sit at the centre.
+	$Sprite2.position = _centre
+	$Sprite.position = _centre
+	_ring.position = _centre
+	_player.set_home(_centre)
+
+
+## Which segment a point is over: whichever side of the board it points towards
+## from the centre. Points over the white centre circle don't count.
 func _segment_at(global_point: Vector2) -> Polygon2D:
-	if global_point.distance_to(_centre) < DEAD_ZONE_RADIUS:
+	var offset := to_local(global_point) - _centre
+	if offset.length() < DEAD_ZONE_RADIUS:
 		return null
-	for segment in _segments:
-		if Geometry2D.is_point_in_polygon(segment.to_local(global_point), segment.polygon):
-			return segment
-	return null
+	# Compare against the diagonals, which run from the centre to the corners.
+	if absf(offset.y) * _half_board.x > absf(offset.x) * _half_board.y:
+		return _segments[1] if offset.y < 0.0 else _segments[2]
+	return _segments[0] if offset.x > 0.0 else _segments[3]
 
 
 func _on_player_drag_moved(global_position_now: Vector2) -> void:
@@ -206,7 +287,7 @@ func _float_text(text: String, at: Vector2, colour: Color) -> void:
 func _show_banner(text: String) -> void:
 	var label := _make_label(text, 64, Color(1, 0.8, 0.01))
 	label.pivot_offset = label.size / 2.0
-	label.global_position = _centre - label.size / 2.0
+	label.position = _centre - label.size / 2.0
 	label.scale = Vector2(0.3, 0.3)
 	var tween := create_tween()
 	tween.tween_property(label, "scale", Vector2.ONE, 0.25) \
