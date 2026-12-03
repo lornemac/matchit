@@ -26,7 +26,10 @@ extends Node2D
 ]
 
 
-## Returns the colour set for a level (1-based); the last set repeats after that.
+## Returns the colour set for a level (1-based). Past the last set, a random
+## set is picked each round, as in the 2023 version.
 func colour_set(level: int) -> Dictionary:
-	var i := clampi(level - 1, 0, ColourRGBArray.size() - 1)
+	var i := level - 1
+	if i >= ColourRGBArray.size():
+		i = randi() % ColourRGBArray.size()
 	return {"colours": ColourRGBArray[i], "names": ColourNamesArray[i]}

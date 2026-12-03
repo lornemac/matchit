@@ -4,9 +4,9 @@ extends Node2D
 ## Drag the circle onto the segment whose colour matches it before time runs out.
 ## A wrong segment or running out of time costs a life.
 
-const POINTS_PER_MATCH := 5
+const POINTS_PER_MATCH := 10
 const POINTS_PER_LEVEL := 100
-const START_LIVES := 3
+const START_LIVES := 5
 ## Seconds allowed for the first match, the fastest it can get, and how much
 ## quicker each successful match makes the next one.
 const START_TIME := 4.0
@@ -14,6 +14,7 @@ const MIN_TIME := 1.5
 const TIME_STEP := 0.1
 ## Drops this close to the centre (over the white circle) don't count as a choice.
 const DEAD_ZONE_RADIUS := 72.0
+const SEGMENT_REVEAL_DELAY := 0.1
 
 var score := 0
 var lives := START_LIVES
@@ -65,15 +66,17 @@ func _new_round() -> void:
 	var names: Array = palette["names"]
 	var order := range(colours.size())
 	order.shuffle()
-	for i in _segments.size():
-		var pick: int = order[i]
-		_segments[i].color = colours[pick]
-		_segments[i].get_node("Label").text = names[pick]
 	var target: int = randi() % colours.size()
 	_player.set_colour(colours[target], names[target])
 	countdown = time_limit
 	_last_whole_second = ceili(countdown)
 	_hud.set_time_left(countdown)
+	# The segments change colour one after another, as in the 2023 version.
+	for i in _segments.size():
+		var pick: int = order[i]
+		_segments[i].color = colours[pick]
+		_segments[i].get_node("Label").text = names[pick]
+		await get_tree().create_timer(SEGMENT_REVEAL_DELAY).timeout
 
 
 func _segment_at(global_point: Vector2) -> Polygon2D:
@@ -104,7 +107,7 @@ func _successful_match() -> void:
 	time_limit = maxf(MIN_TIME, time_limit - TIME_STEP)
 	_hud.set_score(score)
 	await _player.play_pop(true)
-	_new_round()
+	await _new_round()
 	_busy = false
 
 
@@ -118,5 +121,5 @@ func _lose_life() -> void:
 		return
 	$AudioStreamPlayer.play()
 	await _player.play_pop(false)
-	_new_round()
+	await _new_round()
 	_busy = false
