@@ -8,12 +8,11 @@ const POINTS_PER_MATCH := 10
 const POINTS_PER_LEVEL := 100
 const START_LIVES := 5
 ## Time allowed per match. It starts at START_TIME and eases towards MIN_TIME:
-## each match keeps TIME_DECAY of the time above the minimum, so it speeds up
-## quickly at first and then levels off (about 2.8s after 10 matches, 2.2s after
-## 20 and 1.7s after 40).
+## each match keeps the difficulty's time_decay share of the time above the
+## minimum (see DIFFICULTY_SETTINGS in global.gd), so it speeds up quickly at
+## first and then levels off.
 const START_TIME := 4.0
 const MIN_TIME := 1.5
-const TIME_DECAY := 0.94
 ## Drops this close to the centre (over the white circle) don't count as a choice.
 const DEAD_ZONE_RADIUS := 72.0
 const SEGMENT_REVEAL_DELAY := 0.1
@@ -98,6 +97,7 @@ func _ready() -> void:
 	_hud.set_level(level)
 	_set_busy(true)
 	await _new_round()
+	await _show_new_intros()
 	_set_busy(false)
 
 
@@ -127,7 +127,7 @@ func _new_round() -> void:
 	order.shuffle()
 	var target: int = randi() % colours.size()
 	_player.set_colour(colours[target], names[target], _game.symbol_for(_set, target))
-	_barrier.visible = _set.barrier
+	_barrier.visible = _barrier_on()
 	_update_board_shapes()
 	countdown = time_limit
 	_last_whole_second = ceili(countdown)
@@ -185,7 +185,7 @@ func _fit_to_screen() -> void:
 ## turning boards use four equal quarters.
 func _segment_spans() -> Array[Vector2]:
 	var half := PI / 4.0
-	if _set == null or _set.segment_spin_speed <= 0.0:
+	if _spin_speed() <= 0.0:
 		half = atan2(_half_board.y, _half_board.x)
 	return [
 		Vector2(-half, half * 2.0),  # Right
@@ -254,13 +254,13 @@ func _update_board_shapes() -> void:
 func _animate_board(delta: float) -> void:
 	if _set == null:
 		return
-	if _set.segment_spin_speed > 0.0:
-		_spin = fposmod(_spin + deg_to_rad(_set.segment_spin_speed) * delta, TAU)
+	if _spin_speed() > 0.0:
+		_spin = fposmod(_spin + deg_to_rad(_spin_speed()) * delta, TAU)
 		_update_board_shapes()
 		if _player.is_dragging():
 			_set_hovered(_segment_at(_player.global_position))
-	if _set.barrier:
-		_barrier_angle = fposmod(_barrier_angle - deg_to_rad(_set.barrier_spin_speed) * delta, TAU)
+	if _barrier_on():
+		_barrier_angle = fposmod(_barrier_angle - deg_to_rad(_barrier_speed()) * delta, TAU)
 		var dir := Vector2.from_angle(_barrier_angle)
 		var outer := minf(_half_board.x, _half_board.y) * 0.8
 		var from := _centre + dir * BARRIER_INNER
@@ -331,7 +331,7 @@ func _successful_match(segment: Polygon2D, at: Vector2) -> void:
 	_set_busy(true)
 	score += POINTS_PER_MATCH
 	matches += 1
-	time_limit = MIN_TIME + (START_TIME - MIN_TIME) * pow(TIME_DECAY, matches)
+	time_limit = MIN_TIME + (START_TIME - MIN_TIME) * pow(Global.settings()["time_decay"], matches)
 	var new_level := score / POINTS_PER_LEVEL + 1
 	_hud.set_score(score)
 	_flash(segment, Color(1.8, 1.8, 1.8))
@@ -343,8 +343,7 @@ func _successful_match(segment: Polygon2D, at: Vector2) -> void:
 		_play(SOUND_LEVEL_UP)
 		await _show_banner("Level %d" % level)
 	await _new_round()
-	if _set.intro_title != "" and _set.intro_title not in Global.seen_intros:
-		await _show_intro(_set)
+	await _show_new_intros()
 	_set_busy(false)
 
 
@@ -505,3 +504,36 @@ func _show_intro(colour_set_: ColourSet) -> void:
 	out.tween_property(card, "scale", Vector2(0.8, 0.8), 0.15)
 	await out.finished
 	overlay.queue_free()
+
+
+## How fast the segments turn now (degrees a second), after the difficulty.
+func _spin_speed() -> float:
+	if _set == null:
+		return 0.0
+	var tuning := Global.settings()
+	return maxf(_set.segment_spin_speed * tuning["spin_scale"], tuning["min_spin"])
+
+
+## Whether the barrier is out on this level.
+func _barrier_on() -> bool:
+	if _set == null:
+		return false
+	var from_level: int = Global.settings()["barrier_from_level"]
+	return _set.barrier or (from_level > 0 and level >= from_level)
+
+
+func _barrier_speed() -> float:
+	return _set.barrier_spin_speed * Global.settings()["spin_scale"]
+
+
+## Shows the intro pop-up for anything on the board the player hasn't seen
+## explained yet. Intros live on colour sets: a set with a barrier explains
+## the barrier, any other set with turning segments explains turning.
+func _show_new_intros() -> void:
+	for colour_set_: ColourSet in _game.colour_sets:
+		if colour_set_.intro_title == "" or colour_set_.intro_title in Global.seen_intros:
+			continue
+		var showing := _barrier_on() if colour_set_.barrier \
+			else (colour_set_.segment_spin_speed > 0.0 and _spin_speed() > 0.0)
+		if showing:
+			await _show_intro(colour_set_)
