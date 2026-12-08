@@ -47,16 +47,16 @@ func _draw() -> void:
 	var head: Vector2 = centres[BALLS - 1]
 	var forward := along.normalized()
 	var look := -side * 2.5
-	for s in [-1.0, 1.0]:
-		var eye := head + forward * 2.0 + side * s * 7.0
+	for s: float in [-1.0, 1.0]:
+		var eye: Vector2 = head + forward * 2.0 + side * s * 7.0
 		if _blink < 0.0:
 			draw_line(eye - side * 4.0, eye + side * 4.0, OUTLINE, 2.0)
 		else:
 			draw_circle(eye, 5.5, Color.WHITE)
 			draw_circle(eye + look, 2.6, OUTLINE)
 	# Two little antennae.
-	for s in [-1.0, 1.0]:
-		var base := head + forward * RADIUS * 0.8 + side * s * 6.0
-		var tip := base + forward * 9.0 + side * s * 6.0
+	for s: float in [-1.0, 1.0]:
+		var base: Vector2 = head + forward * RADIUS * 0.8 + side * s * 6.0
+		var tip: Vector2 = base + forward * 9.0 + side * s * 6.0
 		draw_line(base, tip, OUTLINE, 2.5)
 		draw_circle(tip, 3.5, BODY_COLOURS[1])
