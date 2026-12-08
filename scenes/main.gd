@@ -438,19 +438,24 @@ func _play(stream: AudioStream) -> void:
 ## Pops up a card explaining something new about this colour set, and waits
 ## for the player to tap "Got it". Shown once per player.
 func _show_intro(colour_set_: ColourSet) -> void:
-	Global.mark_intro_seen(colour_set_.intro_title)
 	_play(SOUND_POPUP)
 	var screen := get_viewport_rect().size
 	var overlay := ColorRect.new()
 	overlay.color = Color(0, 0, 0, 0.45)
 	overlay.position = -position
 	overlay.size = screen
+	overlay.modulate.a = 0.0
 	add_child(overlay)
 
+	# A CenterContainer keeps the card in the middle once its size is known.
+	var centre := CenterContainer.new()
+	centre.size = screen
+	overlay.add_child(centre)
+	var card_width := minf(screen.x - 48.0, 340.0)
 	var card := PanelContainer.new()
 	card.theme_type_variation = &"Card"
-	card.custom_minimum_size = Vector2(minf(screen.x - 48.0, 340.0), 0)
-	overlay.add_child(card)
+	card.custom_minimum_size = Vector2(card_width, 0)
+	centre.add_child(card)
 	var rows := VBoxContainer.new()
 	rows.add_theme_constant_override("separation", 12)
 	card.add_child(rows)
@@ -470,6 +475,8 @@ func _show_intro(colour_set_: ColourSet) -> void:
 	var text := Label.new()
 	text.text = colour_set_.intro_text
 	text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	# Wrapped text needs a width, or it measures one letter per line.
+	text.custom_minimum_size = Vector2(card_width - 40.0, 0)
 	text.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	rows.add_child(text)
 	var button := Button.new()
@@ -478,12 +485,9 @@ func _show_intro(colour_set_: ColourSet) -> void:
 	rows.add_child(button)
 
 	# Centre the card, then pop it in and wobble the icon.
-	card.reset_size()
 	await get_tree().process_frame
-	card.position = (screen - card.size) / 2.0
 	card.pivot_offset = card.size / 2.0
 	card.scale = Vector2(0.3, 0.3)
-	overlay.modulate.a = 0.0
 	var tween := create_tween().set_parallel()
 	tween.tween_property(overlay, "modulate:a", 1.0, 0.15)
 	tween.tween_property(card, "scale", Vector2.ONE, 0.35) \
@@ -494,6 +498,7 @@ func _show_intro(colour_set_: ColourSet) -> void:
 	wobble.tween_property(icon, "rotation", -0.25, 0.4).set_trans(Tween.TRANS_SINE)
 
 	await button.pressed
+	Global.mark_intro_seen(colour_set_.intro_title)
 	wobble.kill()
 	var out := create_tween().set_parallel()
 	out.tween_property(overlay, "modulate:a", 0.0, 0.15)
