@@ -12,6 +12,6 @@ title = "Frosty"
 colours = Array[Color]([Color(0.282353, 0.509804, 0.733333, 1), Color(0.886275, 0.917647, 0.945098, 1), Color(0.298039, 0.337255, 0.541176, 1), Color(0.921569, 0.913725, 0.968627, 1)])
 names = Array[String](["blu", "wht", "blough", "blite"])
 symbols = Array[Texture2D]([ExtResource("2"), ExtResource("3"), ExtResource("4"), ExtResource("5")])
-segment_spin_speed = 26.0
+segment_spin_speed = 60.0
 barrier = false
 barrier_spin_speed = 40.0

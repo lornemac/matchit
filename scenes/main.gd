@@ -9,10 +9,11 @@ const POINTS_PER_LEVEL := 100
 const START_LIVES := 5
 ## Time allowed per match. It starts at START_TIME and eases towards MIN_TIME:
 ## each match keeps TIME_DECAY of the time above the minimum, so it speeds up
-## quickly at first and then levels off (about 2.9s after 20 matches, 2s after 50).
+## quickly at first and then levels off (about 2.8s after 10 matches, 2.2s after
+## 20 and 1.7s after 40).
 const START_TIME := 4.0
 const MIN_TIME := 1.5
-const TIME_DECAY := 0.97
+const TIME_DECAY := 0.94
 ## Drops this close to the centre (over the white circle) don't count as a choice.
 const DEAD_ZONE_RADIUS := 72.0
 const SEGMENT_REVEAL_DELAY := 0.1
@@ -24,15 +25,17 @@ const DIVIDER_WIDTH := 10.0
 const BOARD_BOTTOM_MARGIN := 8.0
 ## The barrier: a bar that turns the opposite way to the segments on some levels
 ## and knocks the circle back to the centre if it touches it.
-const BARRIER_WIDTH := 16.0
 const BARRIER_INNER := 90.0
-const BARRIER_COLOUR := Color(0.13, 0.11, 0.22, 1)
 ## Roughly the circle's radius, for barrier collisions.
 const PLAYER_RADIUS := 26.0
 ## Size of the colour-blind symbols on the segments.
 const SYMBOL_SCALE := Vector2(0.5, 0.5)
 
 const FONT := preload("res://Modak-Regular.ttf")
+const BARRIER_SCRIPT := preload("res://scenes/barrier.gd")
+const SOUND_BUMP := preload("res://sounds/bump.wav")
+const SOUND_LEVEL_UP := preload("res://sounds/level_up.wav")
+const SOUND_POPUP := preload("res://sounds/popup.wav")
 
 var score := 0
 var lives := START_LIVES
@@ -48,7 +51,9 @@ var _hovered: Polygon2D = null
 var _set: ColourSet
 var _spin := 0.0
 var _barrier_angle := 0.0
-var _barrier: Line2D
+## The caterpillar barrier (scenes/barrier.gd).
+var _barrier
+var _sfx: AudioStreamPlayer
 var _symbols: Array[Sprite2D] = []
 ## The playing area, and a radius big enough to reach its corners.
 var _board := Rect2(0, 0, 400, 550)
@@ -78,12 +83,10 @@ func _ready() -> void:
 		symbol.visible = false
 		segment.add_child(symbol)
 		_symbols.append(symbol)
-	_barrier = Line2D.new()
-	_barrier.width = BARRIER_WIDTH
-	_barrier.default_color = BARRIER_COLOUR
-	_barrier.begin_cap_mode = Line2D.LINE_CAP_ROUND
-	_barrier.end_cap_mode = Line2D.LINE_CAP_ROUND
+	_barrier = BARRIER_SCRIPT.new()
 	_barrier.visible = false
+	_sfx = AudioStreamPlayer.new()
+	add_child(_sfx)
 	add_child(_barrier)
 	move_child(_barrier, _player.get_index())
 	_fit_to_screen()
@@ -93,7 +96,9 @@ func _ready() -> void:
 	_hud.set_score(score)
 	_hud.set_lives(lives)
 	_hud.set_level(level)
-	_new_round()
+	_set_busy(true)
+	await _new_round()
+	_set_busy(false)
 
 
 func _process(delta: float) -> void:
@@ -260,11 +265,11 @@ func _animate_board(delta: float) -> void:
 		var outer := minf(_half_board.x, _half_board.y) * 0.8
 		var from := _centre + dir * BARRIER_INNER
 		var to := _centre + dir * outer
-		_barrier.points = PackedVector2Array([from, to])
+		_barrier.set_ends(from, to)
 		if _player.is_dragging() and not _busy:
 			var p: Vector2 = to_local(_player.global_position)
 			var nearest := Geometry2D.get_closest_point_to_segment(p, from, to)
-			if p.distance_to(nearest) < BARRIER_WIDTH / 2.0 + PLAYER_RADIUS:
+			if p.distance_to(nearest) < _barrier.RADIUS + PLAYER_RADIUS:
 				_knock_back()
 
 
@@ -273,7 +278,7 @@ func _knock_back() -> void:
 	_player.cancel_drag()
 	_player.return_home()
 	_set_hovered(null)
-	$tick.play()
+	_play(SOUND_BUMP)
 	var tween := create_tween()
 	tween.tween_property(_barrier, "modulate", Color(2, 2, 2), 0.05)
 	tween.tween_property(_barrier, "modulate", Color.WHITE, 0.2)
@@ -323,7 +328,7 @@ func _on_player_dropped(global_drop_position: Vector2) -> void:
 
 
 func _successful_match(segment: Polygon2D, at: Vector2) -> void:
-	_busy = true
+	_set_busy(true)
 	score += POINTS_PER_MATCH
 	matches += 1
 	time_limit = MIN_TIME + (START_TIME - MIN_TIME) * pow(TIME_DECAY, matches)
@@ -335,14 +340,17 @@ func _successful_match(segment: Polygon2D, at: Vector2) -> void:
 	if new_level != level:
 		level = new_level
 		_hud.set_level(level)
+		_play(SOUND_LEVEL_UP)
 		await _show_banner("Level %d" % level)
 	await _new_round()
-	_busy = false
+	if _set.intro_title != "" and _set.intro_title not in Global.seen_intros:
+		await _show_intro(_set)
+	_set_busy(false)
 
 
 ## Costs a life. `segment` is the wrong segment chosen, or null if time ran out.
 func _lose_life(segment: Polygon2D) -> void:
-	_busy = true
+	_set_busy(true)
 	lives -= 1
 	_hud.set_lives(lives)
 	$AudioStreamPlayer.play()
@@ -356,7 +364,7 @@ func _lose_life(segment: Polygon2D) -> void:
 		return
 	await _player.play_pop(false)
 	await _new_round()
-	_busy = false
+	_set_busy(false)
 
 
 func _flash(segment: Polygon2D, to: Color) -> void:
@@ -410,3 +418,85 @@ func _show_banner(text: String) -> void:
 	tween.tween_property(label, "modulate:a", 0.0, 0.25)
 	await tween.finished
 	label.queue_free()
+
+
+## While busy the timer stops and the circle can't be picked up, so nothing
+## can be dragged while the board animates, changes level or shows a pop-up.
+func _set_busy(on: bool) -> void:
+	_busy = on
+	_player.locked = on
+	if on:
+		_player.cancel_drag()
+		_set_hovered(null)
+
+
+func _play(stream: AudioStream) -> void:
+	_sfx.stream = stream
+	_sfx.play()
+
+
+## Pops up a card explaining something new about this colour set, and waits
+## for the player to tap "Got it". Shown once per player.
+func _show_intro(colour_set_: ColourSet) -> void:
+	Global.mark_intro_seen(colour_set_.intro_title)
+	_play(SOUND_POPUP)
+	var screen := get_viewport_rect().size
+	var overlay := ColorRect.new()
+	overlay.color = Color(0, 0, 0, 0.45)
+	overlay.position = -position
+	overlay.size = screen
+	add_child(overlay)
+
+	var card := PanelContainer.new()
+	card.theme_type_variation = &"Card"
+	card.custom_minimum_size = Vector2(minf(screen.x - 48.0, 340.0), 0)
+	overlay.add_child(card)
+	var rows := VBoxContainer.new()
+	rows.add_theme_constant_override("separation", 12)
+	card.add_child(rows)
+
+	var icon := TextureRect.new()
+	icon.texture = _game.symbol_for(colour_set_, 0)
+	icon.custom_minimum_size = Vector2(64, 64)
+	icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	icon.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	rows.add_child(icon)
+	var title := Label.new()
+	title.theme_type_variation = &"Big"
+	title.text = colour_set_.intro_title
+	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	rows.add_child(title)
+	var text := Label.new()
+	text.text = colour_set_.intro_text
+	text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	text.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	rows.add_child(text)
+	var button := Button.new()
+	button.text = "Got it"
+	button.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	rows.add_child(button)
+
+	# Centre the card, then pop it in and wobble the icon.
+	card.reset_size()
+	await get_tree().process_frame
+	card.position = (screen - card.size) / 2.0
+	card.pivot_offset = card.size / 2.0
+	card.scale = Vector2(0.3, 0.3)
+	overlay.modulate.a = 0.0
+	var tween := create_tween().set_parallel()
+	tween.tween_property(overlay, "modulate:a", 1.0, 0.15)
+	tween.tween_property(card, "scale", Vector2.ONE, 0.35) \
+		.set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	icon.pivot_offset = icon.custom_minimum_size / 2.0
+	var wobble := create_tween().set_loops()
+	wobble.tween_property(icon, "rotation", 0.25, 0.4).set_trans(Tween.TRANS_SINE)
+	wobble.tween_property(icon, "rotation", -0.25, 0.4).set_trans(Tween.TRANS_SINE)
+
+	await button.pressed
+	wobble.kill()
+	var out := create_tween().set_parallel()
+	out.tween_property(overlay, "modulate:a", 0.0, 0.15)
+	out.tween_property(card, "scale", Vector2(0.8, 0.8), 0.15)
+	await out.finished
+	overlay.queue_free()
