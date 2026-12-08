@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="ColourSet" format=3]
+
+[ext_resource type="Script" path="res://levels/colour_set.gd" id="1"]
+[ext_resource type="Texture2D" path="res://levels/symbols/heart.svg" id="2"]
+[ext_resource type="Texture2D" path="res://levels/symbols/club.svg" id="3"]
+[ext_resource type="Texture2D" path="res://levels/symbols/diamond.svg" id="4"]
+[ext_resource type="Texture2D" path="res://levels/symbols/spade.svg" id="5"]
+
+[resource]
+script = ExtResource("1")
+title = "Neon"
+colours = Array[Color]([Color(0.941176, 0.0745098, 0.905882, 1), Color(0.0392157, 0.972549, 0.439216, 1), Color(0.0117647, 0.721569, 1, 1), Color(1, 0.0196078, 0.364706, 1)])
+names = Array[String](["purple", "green", "blooo", "pink"])
+symbols = Array[Texture2D]([ExtResource("2"), ExtResource("3"), ExtResource("4"), ExtResource("5")])
+segment_spin_speed = 0.0
+barrier = false
+barrier_spin_speed = 40.0

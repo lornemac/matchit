@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="ColourSet" format=3]
+
+[ext_resource type="Script" path="res://levels/colour_set.gd" id="1"]
+[ext_resource type="Texture2D" path="res://levels/symbols/heart.svg" id="2"]
+[ext_resource type="Texture2D" path="res://levels/symbols/club.svg" id="3"]
+[ext_resource type="Texture2D" path="res://levels/symbols/diamond.svg" id="4"]
+[ext_resource type="Texture2D" path="res://levels/symbols/spade.svg" id="5"]
+
+[resource]
+script = ExtResource("1")
+title = "Murky"
+colours = Array[Color]([Color(0.188235, 0.376471, 0.223529, 1), Color(0.145098, 0.145098, 0.305882, 1), Color(0.498039, 0.262745, 0.207843, 1), Color(0.447059, 0.462745, 0.168627, 1)])
+names = Array[String](["Olive", "Navy", "Broon", "Vomit"])
+symbols = Array[Texture2D]([ExtResource("2"), ExtResource("3"), ExtResource("4"), ExtResource("5")])
+segment_spin_speed = 0.0
+barrier = false
+barrier_spin_speed = 40.0
