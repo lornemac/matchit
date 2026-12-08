@@ -1,91 +1,80 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://gui.gd" id="1"]
-[ext_resource type="FontFile" path="res://Modak-Regular.ttf" id="2"]
 
 [node name="Control" type="Control"]
 layout_mode = 3
 anchors_preset = 0
+offset_right = 400.0
+offset_bottom = 700.0
 mouse_filter = 2
 script = ExtResource("1")
 
-[node name="ColorRect" type="ColorRect" parent="."]
+[node name="Card" type="PanelContainer" parent="."]
 layout_mode = 0
-offset_left = -119.6
-offset_top = 6.4
-offset_right = 380.4
-offset_bottom = 76.4
+offset_left = 16.0
+offset_top = 572.0
+offset_right = 384.0
+offset_bottom = 688.0
 mouse_filter = 2
-color = Color(0.898039, 0.898039, 0.898039, 1)
+theme_type_variation = &"Card"
 
-[node name="ColorRect2" type="ColorRect" parent="."]
-layout_mode = 0
-offset_left = -119.6
-offset_top = 75.9
-offset_right = 380.4
-offset_bottom = 145.9
-mouse_filter = 2
-color = Color(0.694118, 0.694118, 0.694118, 1)
-
-[node name="VBoxContainer" type="VBoxContainer" parent="."]
-layout_mode = 0
-offset_right = 214.0
-offset_bottom = 149.0
-mouse_filter = 2
-theme_override_constants/separation = -17
-
-[node name="scoreline" type="HBoxContainer" parent="VBoxContainer"]
+[node name="Row" type="HBoxContainer" parent="Card"]
 layout_mode = 2
 mouse_filter = 2
-theme_override_constants/separation = 20
-alignment = 1
+theme_override_constants/separation = 8
 
-[node name="scoretext" type="Label" parent="VBoxContainer/scoreline"]
+[node name="ScoreBox" type="VBoxContainer" parent="Card/Row"]
 layout_mode = 2
-theme_override_colors/font_color = Color(0.921569, 0.121569, 0.552941, 1)
-theme_override_colors/font_outline_color = Color(0.0470588, 0.0431373, 0.0431373, 1)
-theme_override_constants/outline_size = 10
-theme_override_fonts/font = ExtResource("2")
-theme_override_font_sizes/font_size = 60
-text = "score"
+size_flags_horizontal = 3
+mouse_filter = 2
+theme_override_constants/separation = -6
 
-[node name="score" type="Label" parent="VBoxContainer/scoreline"]
+[node name="Caption" type="Label" parent="Card/Row/ScoreBox"]
 layout_mode = 2
-theme_override_colors/font_color = Color(0.101961, 0.862745, 0.576471, 1)
-theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
-theme_override_constants/outline_size = 8
-theme_override_fonts/font = ExtResource("2")
-theme_override_font_sizes/font_size = 63
+theme_type_variation = &"Caption"
+text = "SCORE"
+
+[node name="score" type="Label" parent="Card/Row/ScoreBox"]
+layout_mode = 2
+theme_type_variation = &"Big"
+theme_override_colors/font_color = Color(0.1, 0.86, 0.58, 1)
 text = "0"
 
-[node name="livesline" type="HBoxContainer" parent="VBoxContainer"]
+[node name="LevelBox" type="VBoxContainer" parent="Card/Row"]
 layout_mode = 2
+size_flags_horizontal = 3
 mouse_filter = 2
-theme_override_constants/separation = 19
+theme_override_constants/separation = -6
 
-[node name="livestext" type="Label" parent="VBoxContainer/livesline"]
+[node name="Caption" type="Label" parent="Card/Row/LevelBox"]
 layout_mode = 2
-theme_override_colors/font_color = Color(0.552941, 0.423529, 0.839216, 1)
-theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
-theme_override_constants/outline_size = 10
-theme_override_fonts/font = ExtResource("2")
-theme_override_font_sizes/font_size = 46
-text = "Lives"
+theme_type_variation = &"Caption"
+text = "LEVEL"
+horizontal_alignment = 1
 
-[node name="lives" type="Label" parent="VBoxContainer/livesline"]
+[node name="level" type="Label" parent="Card/Row/LevelBox"]
 layout_mode = 2
-theme_override_colors/font_color = Color(0.843137, 0.639216, 0.0784314, 1)
-theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
-theme_override_constants/outline_size = 10
-theme_override_fonts/font = ExtResource("2")
-theme_override_font_sizes/font_size = 46
-text = "5"
+theme_type_variation = &"Big"
+theme_override_colors/font_color = Color(1, 0.8, 0.01, 1)
+text = "1"
+horizontal_alignment = 1
 
-[node name="timer" type="Label" parent="VBoxContainer/livesline"]
+[node name="LivesBox" type="VBoxContainer" parent="Card/Row"]
 layout_mode = 2
-theme_override_colors/font_color = Color(0.462745, 0.592157, 0.937255, 1)
-theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
-theme_override_constants/outline_size = 10
-theme_override_fonts/font = ExtResource("2")
-theme_override_font_sizes/font_size = 45
-text = "4"
+size_flags_horizontal = 3
+mouse_filter = 2
+theme_override_constants/separation = 10
+
+[node name="Caption" type="Label" parent="Card/Row/LivesBox"]
+layout_mode = 2
+theme_type_variation = &"Caption"
+text = "LIVES"
+horizontal_alignment = 2
+
+[node name="dots" type="HBoxContainer" parent="Card/Row/LivesBox"]
+layout_mode = 2
+size_flags_vertical = 6
+mouse_filter = 2
+theme_override_constants/separation = 5
+alignment = 2

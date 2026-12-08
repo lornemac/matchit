@@ -1,19 +1,69 @@
 extends Control
 
-## Heads-up display: score, lives and the countdown for the current match.
+## Bottom bar: score, level and remaining lives (shown as dots).
 
-@onready var _score: Label = $VBoxContainer/scoreline/score
-@onready var _lives: Label = $VBoxContainer/livesline/lives
-@onready var _timer: Label = $VBoxContainer/livesline/timer
+const MAX_LIVES := 5
+const DOT_TEXTURE := preload("res://circle_with_border_100_100.png")
+const DOT_SIZE := Vector2(20, 20)
+const LIFE_COLOUR := Color(1, 0.3, 0.4, 1)
+const LOST_COLOUR := Color(1, 1, 1, 0.15)
+
+var _dots: Array[TextureRect] = []
+var _lives := MAX_LIVES
+
+@onready var _score: Label = $Card/Row/ScoreBox/score
+@onready var _level: Label = $Card/Row/LevelBox/level
+@onready var _dot_row: HBoxContainer = $Card/Row/LivesBox/dots
+
+
+func _ready() -> void:
+	for i in MAX_LIVES:
+		var dot := TextureRect.new()
+		dot.texture = DOT_TEXTURE
+		dot.custom_minimum_size = DOT_SIZE
+		dot.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		dot.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		dot.pivot_offset = DOT_SIZE / 2.0
+		dot.modulate = LIFE_COLOUR
+		dot.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		_dot_row.add_child(dot)
+		_dots.append(dot)
 
 
 func set_score(value: int) -> void:
-	_score.text = str(value)
+	if _score.text != str(value):
+		_score.text = str(value)
+		_bump(_score)
+
+
+func set_level(value: int) -> void:
+	if _level.text != str(value):
+		_level.text = str(value)
+		_bump(_level)
 
 
 func set_lives(value: int) -> void:
-	_lives.text = str(value)
+	for i in _dots.size():
+		var alive := i < value
+		var dot := _dots[i]
+		if not alive and i < _lives:
+			# This life was just lost: pop the dot, then fade it out.
+			var tween := create_tween()
+			tween.tween_property(dot, "scale", Vector2(1.6, 1.6), 0.08)
+			tween.tween_property(dot, "scale", Vector2.ONE, 0.15)
+			tween.parallel().tween_property(dot, "modulate", LOST_COLOUR, 0.15)
+		elif alive:
+			dot.modulate = LIFE_COLOUR
+	_lives = value
 
 
-func set_time_left(seconds: float) -> void:
-	_timer.text = str(ceili(maxf(seconds, 0.0)))
+## Kept so older calls still work; the countdown ring shows the time now.
+func set_time_left(_seconds: float) -> void:
+	pass
+
+
+func _bump(label: Label) -> void:
+	label.pivot_offset = label.size / 2.0
+	var tween := create_tween()
+	tween.tween_property(label, "scale", Vector2(1.25, 1.25), 0.07)
+	tween.tween_property(label, "scale", Vector2.ONE, 0.12)

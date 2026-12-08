@@ -1,0 +1,144 @@
+[gd_resource type="Theme" format=3]
+
+[ext_resource type="FontFile" path="res://SpaceGrotesk-VariableFont_wght.ttf" id="1"]
+[ext_resource type="FontFile" path="res://Modak-Regular.ttf" id="2"]
+
+[sub_resource type="FontVariation" id="FontVariation_bold"]
+base_font = ExtResource("1")
+variation_opentype = {
+2003265652: 700
+}
+
+[sub_resource type="StyleBoxFlat" id="Button_normal"]
+content_margin_left = 28.0
+content_margin_top = 6.0
+content_margin_right = 28.0
+content_margin_bottom = 10.0
+bg_color = Color(0.1, 0.78, 0.5, 1)
+border_width_bottom = 6
+border_color = Color(0.05, 0.5, 0.32, 1)
+corner_radius_top_left = 22
+corner_radius_top_right = 22
+corner_radius_bottom_right = 22
+corner_radius_bottom_left = 22
+
+[sub_resource type="StyleBoxFlat" id="Button_hover"]
+content_margin_left = 28.0
+content_margin_top = 6.0
+content_margin_right = 28.0
+content_margin_bottom = 10.0
+bg_color = Color(0.2, 0.86, 0.58, 1)
+border_width_bottom = 6
+border_color = Color(0.05, 0.5, 0.32, 1)
+corner_radius_top_left = 22
+corner_radius_top_right = 22
+corner_radius_bottom_right = 22
+corner_radius_bottom_left = 22
+
+[sub_resource type="StyleBoxFlat" id="Button_pressed"]
+content_margin_left = 28.0
+content_margin_top = 10.0
+content_margin_right = 28.0
+content_margin_bottom = 6.0
+bg_color = Color(0.08, 0.66, 0.42, 1)
+border_width_top = 4
+border_color = Color(0.05, 0.5, 0.32, 1)
+corner_radius_top_left = 22
+corner_radius_top_right = 22
+corner_radius_bottom_right = 22
+corner_radius_bottom_left = 22
+
+[sub_resource type="StyleBoxEmpty" id="Button_focus"]
+
+[sub_resource type="StyleBoxFlat" id="Secondary_normal"]
+content_margin_left = 24.0
+content_margin_top = 4.0
+content_margin_right = 24.0
+content_margin_bottom = 6.0
+bg_color = Color(1, 1, 1, 0)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 3
+border_color = Color(1, 1, 1, 0.55)
+corner_radius_top_left = 20
+corner_radius_top_right = 20
+corner_radius_bottom_right = 20
+corner_radius_bottom_left = 20
+
+[sub_resource type="StyleBoxFlat" id="Secondary_hover"]
+content_margin_left = 24.0
+content_margin_top = 4.0
+content_margin_right = 24.0
+content_margin_bottom = 6.0
+bg_color = Color(1, 1, 1, 0.12)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 3
+border_color = Color(1, 1, 1, 0.85)
+corner_radius_top_left = 20
+corner_radius_top_right = 20
+corner_radius_bottom_right = 20
+corner_radius_bottom_left = 20
+
+[sub_resource type="StyleBoxFlat" id="Panel_card"]
+content_margin_left = 20.0
+content_margin_top = 14.0
+content_margin_right = 20.0
+content_margin_bottom = 16.0
+bg_color = Color(0.13, 0.11, 0.22, 0.92)
+corner_radius_top_left = 24
+corner_radius_top_right = 24
+corner_radius_bottom_right = 24
+corner_radius_bottom_left = 24
+shadow_color = Color(0, 0, 0, 0.25)
+shadow_size = 8
+shadow_offset = Vector2(0, 4)
+
+[sub_resource type="StyleBoxFlat" id="Pill"]
+content_margin_left = 16.0
+content_margin_top = 4.0
+content_margin_right = 16.0
+content_margin_bottom = 6.0
+bg_color = Color(1, 1, 1, 0.14)
+corner_radius_top_left = 16
+corner_radius_top_right = 16
+corner_radius_bottom_right = 16
+corner_radius_bottom_left = 16
+
+[resource]
+default_font = SubResource("FontVariation_bold")
+default_font_size = 18
+Button/colors/font_color = Color(1, 1, 1, 1)
+Button/colors/font_hover_color = Color(1, 1, 1, 1)
+Button/colors/font_pressed_color = Color(0.92, 1, 0.95, 1)
+Button/colors/font_focus_color = Color(1, 1, 1, 1)
+Button/colors/font_outline_color = Color(0.05, 0.35, 0.22, 1)
+Button/constants/outline_size = 6
+Button/font_sizes/font_size = 40
+Button/fonts/font = ExtResource("2")
+Button/styles/focus = SubResource("Button_focus")
+Button/styles/hover = SubResource("Button_hover")
+Button/styles/normal = SubResource("Button_normal")
+Button/styles/pressed = SubResource("Button_pressed")
+Caption/base_type = &"Label"
+Caption/colors/font_color = Color(1, 1, 1, 0.6)
+Caption/font_sizes/font_size = 13
+Big/base_type = &"Label"
+Big/colors/font_color = Color(1, 1, 1, 1)
+Big/colors/font_outline_color = Color(0, 0, 0, 0.35)
+Big/constants/outline_size = 6
+Big/font_sizes/font_size = 40
+Big/fonts/font = ExtResource("2")
+Card/base_type = &"PanelContainer"
+Card/styles/panel = SubResource("Panel_card")
+Pill/base_type = &"PanelContainer"
+Pill/styles/panel = SubResource("Pill")
+SecondaryButton/base_type = &"Button"
+SecondaryButton/colors/font_outline_color = Color(0, 0, 0, 0)
+SecondaryButton/constants/outline_size = 0
+SecondaryButton/font_sizes/font_size = 26
+SecondaryButton/styles/hover = SubResource("Secondary_hover")
+SecondaryButton/styles/normal = SubResource("Secondary_normal")
+SecondaryButton/styles/pressed = SubResource("Secondary_hover")
