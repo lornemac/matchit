@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="ColourSet" format=3]
+
+[ext_resource type="Script" path="res://levels/colour_set.gd" id="1"]
+[ext_resource type="Texture2D" path="res://levels/symbols/heart.svg" id="2"]
+[ext_resource type="Texture2D" path="res://levels/symbols/club.svg" id="3"]
+[ext_resource type="Texture2D" path="res://levels/symbols/diamond.svg" id="4"]
+[ext_resource type="Texture2D" path="res://levels/symbols/spade.svg" id="5"]
+
+[resource]
+script = ExtResource("1")
+title = "Oranges"
+colours = Array[Color]([Color(0.941176, 0.67451, 0.0352941, 1), Color(0.560784, 0.435294, 0.0980392, 1), Color(0.917647, 0.54902, 0.113725, 1), Color(1, 0.305882, 0, 1)])
+names = Array[String](["orunge", "owrange", "orange", "oorunge"])
+symbols = Array[Texture2D]([ExtResource("2"), ExtResource("3"), ExtResource("4"), ExtResource("5")])
+segment_spin_speed = 0.0
+barrier = false
+barrier_spin_speed = 40.0

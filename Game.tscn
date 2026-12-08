@@ -2,8 +2,22 @@
 
 [ext_resource type="Script" path="res://Game.gd" id="1"]
 [ext_resource type="PackedScene" path="res://scenes/main.tscn" id="2"]
+[ext_resource type="Script" path="res://levels/colour_set.gd" id="3"]
+[ext_resource type="Resource" path="res://levels/sets/01_primary.tres" id="s1"]
+[ext_resource type="Resource" path="res://levels/sets/02_murky.tres" id="s2"]
+[ext_resource type="Resource" path="res://levels/sets/03_neon.tres" id="s3"]
+[ext_resource type="Resource" path="res://levels/sets/04_oranges.tres" id="s4"]
+[ext_resource type="Resource" path="res://levels/sets/05_greys.tres" id="s5"]
+[ext_resource type="Resource" path="res://levels/sets/06_seaside.tres" id="s6"]
+[ext_resource type="Resource" path="res://levels/sets/07_meadow.tres" id="s7"]
+[ext_resource type="Resource" path="res://levels/sets/08_frosty.tres" id="s8"]
+[ext_resource type="Resource" path="res://levels/sets/09_sweeties.tres" id="s9"]
+[ext_resource type="Resource" path="res://levels/sets/10_forest.tres" id="s10"]
+[ext_resource type="Resource" path="res://levels/sets/11_sunset.tres" id="s11"]
+[ext_resource type="Resource" path="res://levels/sets/12_midnight.tres" id="s12"]
 
 [node name="Game" type="Node2D"]
 script = ExtResource("1")
+colour_sets = Array[ExtResource("3")]([ExtResource("s1"), ExtResource("s2"), ExtResource("s3"), ExtResource("s4"), ExtResource("s5"), ExtResource("s6"), ExtResource("s7"), ExtResource("s8"), ExtResource("s9"), ExtResource("s10"), ExtResource("s11"), ExtResource("s12")])
 
 [node name="Gameboard" parent="." instance=ExtResource("2")]

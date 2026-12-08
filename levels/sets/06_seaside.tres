@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="ColourSet" format=3]
+
+[ext_resource type="Script" path="res://levels/colour_set.gd" id="1"]
+[ext_resource type="Texture2D" path="res://levels/symbols/circle.svg" id="2"]
+[ext_resource type="Texture2D" path="res://levels/symbols/square.svg" id="3"]
+[ext_resource type="Texture2D" path="res://levels/symbols/triangle.svg" id="4"]
+[ext_resource type="Texture2D" path="res://levels/symbols/star.svg" id="5"]
+
+[resource]
+script = ExtResource("1")
+title = "Seaside"
+colours = Array[Color]([Color(0.960784, 0.839216, 0.752941, 1), Color(1, 0.545098, 0.447059, 1), Color(0.0235294, 0.227451, 0.305882, 1), Color(0.254902, 0.501961, 0.419608, 1)])
+names = Array[String](["Tan", "Peach", "Stormy!", "Grass"])
+symbols = Array[Texture2D]([ExtResource("2"), ExtResource("3"), ExtResource("4"), ExtResource("5")])
+segment_spin_speed = 14.0
+barrier = false
+barrier_spin_speed = 40.0

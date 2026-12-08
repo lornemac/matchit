@@ -80,6 +80,14 @@ layout_mode = 2
 size_flags_horizontal = 4
 text = "Play"
 
+[node name="ColourBlindButton" type="Button" parent="VBoxContainer"]
+layout_mode = 2
+size_flags_horizontal = 4
+theme_type_variation = &"SecondaryButton"
+theme_override_font_sizes/font_size = 20
+toggle_mode = true
+text = "Colour-blind mode: off"
+
 [node name="BestPill" type="PanelContainer" parent="VBoxContainer"]
 visible = false
 layout_mode = 2
@@ -93,3 +101,4 @@ text = "Best: 0"
 horizontal_alignment = 1
 
 [connection signal="pressed" from="VBoxContainer/Button" to="." method="_on_button_pressed"]
+[connection signal="toggled" from="VBoxContainer/ColourBlindButton" to="." method="_on_colour_blind_toggled"]

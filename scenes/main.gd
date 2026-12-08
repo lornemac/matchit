@@ -22,6 +22,15 @@ const SEGMENT_GAP := 12.0
 const DIVIDER_WIDTH := 10.0
 ## Space kept between the board and the score card.
 const BOARD_BOTTOM_MARGIN := 8.0
+## The barrier: a bar that turns the opposite way to the segments on some levels
+## and knocks the circle back to the centre if it touches it.
+const BARRIER_WIDTH := 16.0
+const BARRIER_INNER := 90.0
+const BARRIER_COLOUR := Color(0.13, 0.11, 0.22, 1)
+## Roughly the circle's radius, for barrier collisions.
+const PLAYER_RADIUS := 26.0
+## Size of the colour-blind symbols on the segments.
+const SYMBOL_SCALE := Vector2(0.5, 0.5)
 
 const FONT := preload("res://Modak-Regular.ttf")
 
@@ -35,6 +44,15 @@ var countdown := START_TIME
 var _busy := false
 var _last_whole_second := 0
 var _hovered: Polygon2D = null
+## The colour set being played, and how far the segments and barrier have turned.
+var _set: ColourSet
+var _spin := 0.0
+var _barrier_angle := 0.0
+var _barrier: Line2D
+var _symbols: Array[Sprite2D] = []
+## The playing area, and a radius big enough to reach its corners.
+var _board := Rect2(0, 0, 400, 550)
+var _radius := 500.0
 
 @onready var _game = get_parent()
 @onready var _player = $Player
@@ -53,6 +71,21 @@ var _half_board := Vector2(200, 275)
 
 
 func _ready() -> void:
+	_set = _game.colour_set(level)
+	for segment in _segments:
+		var symbol := Sprite2D.new()
+		symbol.scale = SYMBOL_SCALE
+		symbol.visible = false
+		segment.add_child(symbol)
+		_symbols.append(symbol)
+	_barrier = Line2D.new()
+	_barrier.width = BARRIER_WIDTH
+	_barrier.default_color = BARRIER_COLOUR
+	_barrier.begin_cap_mode = Line2D.LINE_CAP_ROUND
+	_barrier.end_cap_mode = Line2D.LINE_CAP_ROUND
+	_barrier.visible = false
+	add_child(_barrier)
+	move_child(_barrier, _player.get_index())
 	_fit_to_screen()
 	get_viewport().size_changed.connect(_fit_to_screen)
 	_player.dropped.connect(_on_player_dropped)
@@ -64,6 +97,7 @@ func _ready() -> void:
 
 
 func _process(delta: float) -> void:
+	_animate_board(delta)
 	if _busy:
 		return
 	countdown -= delta
@@ -81,13 +115,15 @@ func _process(delta: float) -> void:
 
 ## Shuffles the current colour set onto the segments and gives the circle one of them.
 func _new_round() -> void:
-	var palette: Dictionary = _game.colour_set(level)
-	var colours: Array = palette["colours"]
-	var names: Array = palette["names"]
+	_set = _game.colour_set(level)
+	var colours: Array[Color] = _set.colours
+	var names: Array[String] = _set.names
 	var order := range(colours.size())
 	order.shuffle()
 	var target: int = randi() % colours.size()
-	_player.set_colour(colours[target], names[target])
+	_player.set_colour(colours[target], names[target], _game.symbol_for(_set, target))
+	_barrier.visible = _set.barrier
+	_update_board_shapes()
 	countdown = time_limit
 	_last_whole_second = ceili(countdown)
 	_ring.fraction = 1.0
@@ -96,6 +132,8 @@ func _new_round() -> void:
 		var pick: int = order[i]
 		_segments[i].color = colours[pick]
 		_segments[i].get_node("Label").text = names[pick]
+		_symbols[i].texture = _game.symbol_for(_set, pick)
+		_symbols[i].visible = Global.colour_blind
 		await get_tree().create_timer(SEGMENT_REVEAL_DELAY).timeout
 
 
@@ -123,42 +161,11 @@ func _fit_to_screen() -> void:
 	var insets := _screen_insets()
 	_hud.fit(screen, insets.y)
 	var board := Rect2(0.0, insets.x, screen.x, _hud.card_top() - BOARD_BOTTOM_MARGIN - insets.x)
+	_board = board
 	_centre = board.get_center()
 	_half_board = board.size / 2.0
-
-	# Each segment is the triangle between one edge of the board and its centre,
-	# shrunk a little so white gaps separate it from its neighbours.
-	var tl := board.position
-	var tr := Vector2(board.end.x, board.position.y)
-	var bl := Vector2(board.position.x, board.end.y)
-	var br := board.end
-	# The outer corners are pushed further out along the diagonals before
-	# shrinking, so the segments still reach the screen edges; then they're
-	# clipped back to the board.
-	var push := func(corner: Vector2) -> Vector2:
-		return corner + (corner - _centre).normalized() * SEGMENT_GAP * 3.0
-	var outer := PackedVector2Array([tl, tr, br, bl])
-	var edges := [
-		[push.call(tr), push.call(br)],  # Right
-		[push.call(tl), push.call(tr)],  # Top
-		[push.call(br), push.call(bl)],  # Bottom
-		[push.call(bl), push.call(tl)],  # Left
-	]
-	for i in _segments.size():
-		var triangle := PackedVector2Array([edges[i][0], edges[i][1], _centre])
-		var shrunk: Array = Geometry2D.offset_polygon(triangle, -SEGMENT_GAP / 2.0)
-		var clipped: Array = Geometry2D.intersect_polygons(shrunk[0], outer) if shrunk else []
-		var segment := _segments[i]
-		segment.position = Vector2.ZERO
-		segment.get_parent().position = Vector2.ZERO
-		segment.polygon = clipped[0] if clipped else triangle
-
-	# Grey divider lines along the two diagonals.
-	for line: Line2D in [$Line2D, $Line2D2]:
-		line.position = Vector2.ZERO
-		line.width = DIVIDER_WIDTH
-	$Line2D.points = PackedVector2Array([tl, br])
-	$Line2D2.points = PackedVector2Array([tr, bl])
+	_radius = _half_board.length() + SEGMENT_GAP * 4.0
+	_update_board_shapes()
 
 	# The white discs, the countdown ring and the circle all sit at the centre.
 	$Sprite2.position = _centre
@@ -167,16 +174,123 @@ func _fit_to_screen() -> void:
 	_player.set_home(_centre)
 
 
-## Which segment a point is over: whichever side of the board it points towards
-## from the centre. Points over the white centre circle don't count.
+## Where each segment starts (as an angle from the centre, before turning) and
+## how wide it is, in the order of _segments: right, top, bottom, left.
+## Still boards split along the diagonals so the segments reach the corners;
+## turning boards use four equal quarters.
+func _segment_spans() -> Array[Vector2]:
+	var half := PI / 4.0
+	if _set == null or _set.segment_spin_speed <= 0.0:
+		half = atan2(_half_board.y, _half_board.x)
+	return [
+		Vector2(-half, half * 2.0),  # Right
+		Vector2(PI + half, PI - half * 2.0),  # Top
+		Vector2(half, PI - half * 2.0),  # Bottom
+		Vector2(PI - half, half * 2.0),  # Left
+	]
+
+
+## How far a ray from the centre at `angle` goes before leaving the board.
+func _distance_to_edge(angle: float) -> float:
+	var dir := Vector2.from_angle(angle)
+	var t := INF
+	if dir.x > 0.001:
+		t = minf(t, (_board.end.x - _centre.x) / dir.x)
+	elif dir.x < -0.001:
+		t = minf(t, (_board.position.x - _centre.x) / dir.x)
+	if dir.y > 0.001:
+		t = minf(t, (_board.end.y - _centre.y) / dir.y)
+	elif dir.y < -0.001:
+		t = minf(t, (_board.position.y - _centre.y) / dir.y)
+	return t
+
+
+## Redraws the segments, their symbols and the divider lines for the current
+## screen size and turn. Each segment is a slice of a big disc around the
+## centre, with white gaps between slices, cut off at the edges of the board.
+func _update_board_shapes() -> void:
+	var outer := PackedVector2Array([
+		_board.position, Vector2(_board.end.x, _board.position.y),
+		_board.end, Vector2(_board.position.x, _board.end.y),
+	])
+	var spans := _segment_spans()
+	for i in _segments.size():
+		var start := spans[i].x + _spin
+		var width := spans[i].y
+		var wedge := PackedVector2Array([_centre])
+		for step in 25:
+			wedge.append(_centre + Vector2.from_angle(start + width * step / 24.0) * _radius)
+		var shrunk: Array = Geometry2D.offset_polygon(wedge, -SEGMENT_GAP / 2.0)
+		var clipped: Array = Geometry2D.intersect_polygons(shrunk[0], outer) if shrunk else []
+		var segment := _segments[i]
+		segment.position = Vector2.ZERO
+		segment.get_parent().position = Vector2.ZERO
+		segment.polygon = clipped[0] if clipped else wedge
+		# The symbol sits partway out along the middle of the segment.
+		var middle := start + width / 2.0
+		var reach := maxf(_distance_to_edge(middle) * 0.62, DEAD_ZONE_RADIUS + 40.0)
+		_symbols[i].position = _centre + Vector2.from_angle(middle) * reach
+
+	# Grey divider lines through the centre, along the segment edges.
+	var dividers: Array[Line2D] = [$Line2D, $Line2D2]
+	var edges := [spans[0].x + _spin, spans[2].x + _spin]
+	for k in dividers.size():
+		var line := dividers[k]
+		line.position = Vector2.ZERO
+		line.width = DIVIDER_WIDTH
+		var a: float = edges[k]
+		line.points = PackedVector2Array([
+			_centre + Vector2.from_angle(a) * _distance_to_edge(a),
+			_centre + Vector2.from_angle(a + PI) * _distance_to_edge(a + PI),
+		])
+
+
+## Turns the segments and the barrier, if this level has them moving.
+func _animate_board(delta: float) -> void:
+	if _set == null:
+		return
+	if _set.segment_spin_speed > 0.0:
+		_spin = fposmod(_spin + deg_to_rad(_set.segment_spin_speed) * delta, TAU)
+		_update_board_shapes()
+		if _player.is_dragging():
+			_set_hovered(_segment_at(_player.global_position))
+	if _set.barrier:
+		_barrier_angle = fposmod(_barrier_angle - deg_to_rad(_set.barrier_spin_speed) * delta, TAU)
+		var dir := Vector2.from_angle(_barrier_angle)
+		var outer := minf(_half_board.x, _half_board.y) * 0.8
+		var from := _centre + dir * BARRIER_INNER
+		var to := _centre + dir * outer
+		_barrier.points = PackedVector2Array([from, to])
+		if _player.is_dragging() and not _busy:
+			var p: Vector2 = to_local(_player.global_position)
+			var nearest := Geometry2D.get_closest_point_to_segment(p, from, to)
+			if p.distance_to(nearest) < BARRIER_WIDTH / 2.0 + PLAYER_RADIUS:
+				_knock_back()
+
+
+## The circle hit the barrier: it drops and slides back to the centre.
+func _knock_back() -> void:
+	_player.cancel_drag()
+	_player.return_home()
+	_set_hovered(null)
+	$tick.play()
+	var tween := create_tween()
+	tween.tween_property(_barrier, "modulate", Color(2, 2, 2), 0.05)
+	tween.tween_property(_barrier, "modulate", Color.WHITE, 0.2)
+
+
+## Which segment a point is over, by its angle from the centre.
+## Points over the white centre circle don't count.
 func _segment_at(global_point: Vector2) -> Polygon2D:
 	var offset := to_local(global_point) - _centre
 	if offset.length() < DEAD_ZONE_RADIUS:
 		return null
-	# Compare against the diagonals, which run from the centre to the corners.
-	if absf(offset.y) * _half_board.x > absf(offset.x) * _half_board.y:
-		return _segments[1] if offset.y < 0.0 else _segments[2]
-	return _segments[0] if offset.x > 0.0 else _segments[3]
+	var angle := offset.angle()
+	var spans := _segment_spans()
+	for i in _segments.size():
+		if fposmod(angle - (spans[i].x + _spin), TAU) < spans[i].y:
+			return _segments[i]
+	return null
 
 
 func _on_player_drag_moved(global_position_now: Vector2) -> void:

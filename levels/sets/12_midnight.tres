@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="ColourSet" format=3]
+
+[ext_resource type="Script" path="res://levels/colour_set.gd" id="1"]
+[ext_resource type="Texture2D" path="res://levels/symbols/sun.svg" id="2"]
+[ext_resource type="Texture2D" path="res://levels/symbols/moon.svg" id="3"]
+[ext_resource type="Texture2D" path="res://levels/symbols/bolt.svg" id="4"]
+[ext_resource type="Texture2D" path="res://levels/symbols/drop.svg" id="5"]
+
+[resource]
+script = ExtResource("1")
+title = "Midnight"
+colours = Array[Color]([Color(0.1, 0.12, 0.3, 1), Color(0.25, 0.1, 0.3, 1), Color(0.05, 0.25, 0.3, 1), Color(0.2, 0.2, 0.22, 1)])
+names = Array[String](["navy", "aubergine", "teal", "charcoal"])
+symbols = Array[Texture2D]([ExtResource("2"), ExtResource("3"), ExtResource("4"), ExtResource("5")])
+segment_spin_speed = 32.0
+barrier = true
+barrier_spin_speed = 60.0

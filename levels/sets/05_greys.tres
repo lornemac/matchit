@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="ColourSet" format=3]
+
+[ext_resource type="Script" path="res://levels/colour_set.gd" id="1"]
+[ext_resource type="Texture2D" path="res://levels/symbols/circle.svg" id="2"]
+[ext_resource type="Texture2D" path="res://levels/symbols/square.svg" id="3"]
+[ext_resource type="Texture2D" path="res://levels/symbols/triangle.svg" id="4"]
+[ext_resource type="Texture2D" path="res://levels/symbols/star.svg" id="5"]
+
+[resource]
+script = ExtResource("1")
+title = "Greys"
+colours = Array[Color]([Color(0.847059, 0.847059, 0.847059, 1), Color(0.576471, 0.576471, 0.576471, 1), Color(0.360784, 0.360784, 0.356863, 1), Color(0.227451, 0.227451, 0.227451, 1)])
+names = Array[String](["Grey", "Gray", "Geah", "Grei"])
+symbols = Array[Texture2D]([ExtResource("2"), ExtResource("3"), ExtResource("4"), ExtResource("5")])
+segment_spin_speed = 8.0
+barrier = false
+barrier_spin_speed = 40.0

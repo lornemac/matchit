@@ -22,6 +22,7 @@ var _grab_offset := Vector2.ZERO
 
 @onready var _sprite: Sprite2D = $Sprite
 @onready var _label: Label = $color
+@onready var _symbol: Sprite2D = $Sprite/Symbol
 @onready var _sound: AudioStreamPlayer = $AudioStreamPlayer
 
 
@@ -62,11 +63,16 @@ func set_home(new_home: Vector2) -> void:
 		position = _home
 
 
-func set_colour(new_colour: Color, new_name: String) -> void:
+func set_colour(new_colour: Color, new_name: String, symbol: Texture2D = null) -> void:
 	colour = new_colour
 	colour_name = new_name
 	_label.text = new_name
-	_sprite.modulate = new_colour
+	_sprite.self_modulate = new_colour
+	# In colour-blind mode the symbol replaces the name.
+	var show_symbol := Global.colour_blind and symbol != null
+	_symbol.texture = symbol
+	_symbol.visible = show_symbol
+	_label.visible = not show_symbol
 
 
 func is_dragging() -> bool:
