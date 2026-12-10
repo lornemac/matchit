@@ -13,7 +13,8 @@ const LIFT_SCALE := 1.15
 
 var colour := Color.WHITE
 var colour_name := ""
-## While locked (during an animation) the circle can't be picked up.
+## While locked the circle can't be picked up. The board locks it whenever it
+## is busy (animations, level changes, pop-ups).
 var locked := false
 
 var _home := Vector2.ZERO
@@ -96,7 +97,6 @@ func return_home() -> void:
 ## Pops and fades the circle, then puts it back in the centre.
 ## Matches the 2020 "success" animation: scale 0.5 -> 1 -> 0.5, then fade out.
 func play_pop(with_sound: bool) -> void:
-	locked = true
 	cancel_drag()
 	if with_sound:
 		_sound.play()
@@ -108,7 +108,6 @@ func play_pop(with_sound: bool) -> void:
 	await tween.finished
 	position = _home
 	_sprite.modulate.a = 1.0
-	locked = false
 
 
 ## Shakes the circle side to side (wrong segment or out of time).

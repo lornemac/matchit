@@ -2,6 +2,8 @@
 
 [ext_resource type="Script" path="res://Game_Over.gd" id="1"]
 [ext_resource type="FontFile" path="res://Modak-Regular.ttf" id="2"]
+[ext_resource type="Script" path="res://ui/scoreboard.gd" id="3"]
+[ext_resource type="Script" path="res://ui/initials_entry.gd" id="4"]
 
 [sub_resource type="Gradient" id="Gradient_bg"]
 colors = PackedColorArray(0.24, 0.13, 0.42, 1, 0.07, 0.05, 0.15, 1)
@@ -36,12 +38,12 @@ anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 offset_left = 32.0
-offset_top = 90.0
+offset_top = 40.0
 offset_right = -32.0
-offset_bottom = -60.0
+offset_bottom = -30.0
 grow_horizontal = 2
 grow_vertical = 2
-theme_override_constants/separation = 18
+theme_override_constants/separation = 12
 
 [node name="Label" type="Label" parent="VBoxContainer"]
 layout_mode = 2
@@ -49,7 +51,7 @@ theme_override_colors/font_color = Color(0.9, 0.2, 0.17, 1)
 theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
 theme_override_constants/outline_size = 12
 theme_override_fonts/font = ExtResource("2")
-theme_override_font_sizes/font_size = 72
+theme_override_font_sizes/font_size = 56
 text = "Game over"
 horizontal_alignment = 1
 
@@ -71,7 +73,7 @@ horizontal_alignment = 1
 layout_mode = 2
 theme_type_variation = &"Big"
 theme_override_colors/font_color = Color(0.1, 0.86, 0.58, 1)
-theme_override_font_sizes/font_size = 84
+theme_override_font_sizes/font_size = 64
 text = "0"
 horizontal_alignment = 1
 
@@ -93,23 +95,50 @@ theme_override_colors/font_color = Color(1, 1, 1, 0.75)
 text = "Best: 0"
 horizontal_alignment = 1
 
+[node name="Entry" type="VBoxContainer" parent="VBoxContainer"]
+visible = false
+layout_mode = 2
+script = ExtResource("4")
+
+[node name="BoardCard" type="PanelContainer" parent="VBoxContainer"]
+visible = false
+layout_mode = 2
+theme_type_variation = &"Card"
+
+[node name="Rows" type="VBoxContainer" parent="VBoxContainer/BoardCard"]
+layout_mode = 2
+
+[node name="Title" type="Label" parent="VBoxContainer/BoardCard/Rows"]
+layout_mode = 2
+theme_type_variation = &"Caption"
+text = "HIGH SCORES"
+horizontal_alignment = 1
+
+[node name="Scoreboard" type="VBoxContainer" parent="VBoxContainer/BoardCard/Rows"]
+layout_mode = 2
+script = ExtResource("3")
+
 [node name="Spacer" type="Control" parent="VBoxContainer"]
 layout_mode = 2
 size_flags_vertical = 3
 mouse_filter = 2
 
-[node name="Button" type="Button" parent="VBoxContainer"]
-custom_minimum_size = Vector2(240, 0)
+[node name="Buttons" type="HBoxContainer" parent="VBoxContainer"]
+layout_mode = 2
+theme_override_constants/separation = 12
+alignment = 1
+
+[node name="Button" type="Button" parent="VBoxContainer/Buttons"]
 layout_mode = 2
 size_flags_horizontal = 4
+theme_override_font_sizes/font_size = 32
 text = "Play again"
 
-[node name="MenuButton" type="Button" parent="VBoxContainer"]
-custom_minimum_size = Vector2(160, 0)
+[node name="MenuButton" type="Button" parent="VBoxContainer/Buttons"]
 layout_mode = 2
 size_flags_horizontal = 4
 theme_type_variation = &"SecondaryButton"
 text = "Menu"
 
-[connection signal="pressed" from="VBoxContainer/Button" to="." method="_on_button_pressed"]
-[connection signal="pressed" from="VBoxContainer/MenuButton" to="." method="_on_menu_button_pressed"]
+[connection signal="pressed" from="VBoxContainer/Buttons/Button" to="." method="_on_button_pressed"]
+[connection signal="pressed" from="VBoxContainer/Buttons/MenuButton" to="." method="_on_menu_button_pressed"]

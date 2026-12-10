@@ -12,6 +12,6 @@ title = "Meadow"
 colours = Array[Color]([Color(1, 1, 0.615686, 1), Color(0.745098, 0.921569, 0.623529, 1), Color(0.47451, 0.741176, 0.560784, 1), Color(0, 0.639216, 0.533333, 1)])
 names = Array[String](["yella", "grn", "green", "grin"])
 symbols = Array[Texture2D]([ExtResource("2"), ExtResource("3"), ExtResource("4"), ExtResource("5")])
-segment_spin_speed = 20.0
+segment_spin_speed = 45.0
 barrier = false
 barrier_spin_speed = 40.0

@@ -4,8 +4,8 @@
 [ext_resource type="PackedScene" path="res://player/Player.tscn" id="2"]
 [ext_resource type="Texture2D" path="res://256px-White_Circle.svg.png" id="3"]
 [ext_resource type="PackedScene" path="res://Control.tscn" id="4"]
-[ext_resource type="AudioStream" path="res://impactGlass_heavy_000.ogg" id="5"]
-[ext_resource type="AudioStream" path="res://impactMining_000.ogg" id="6"]
+[ext_resource type="AudioStream" path="res://sounds/miss.wav" id="5"]
+[ext_resource type="AudioStream" path="res://sounds/tick.wav" id="6"]
 [ext_resource type="Script" path="res://scenes/countdown_ring.gd" id="7"]
 
 [node name="Gameboard" type="Node2D"]

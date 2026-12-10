@@ -26,3 +26,9 @@ extends Resource
 @export var barrier := false
 ## How fast the barrier turns, in degrees per second.
 @export_range(0.0, 360.0, 1.0) var barrier_spin_speed := 40.0
+
+@export_group("Intro")
+## A pop-up shown the first time a player reaches this set, to explain
+## something new. Leave the title empty for no pop-up.
+@export var intro_title := ""
+@export_multiline var intro_text := ""

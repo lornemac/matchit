@@ -31,6 +31,17 @@ mode), and how the board moves on that level.
 As shipped: levels 1 to 4 are still (card suit symbols), 5 to 8 turn and speed
 up (shapes), and 9 to 12 add a barrier turning the other way (weather symbols).
 
+## Difficulty and scores
+
+The start screen has Easy, Normal and Hard. What each one changes is in
+`DIFFICULTY_SETTINGS` at the top of `global.gd`: how quickly the timer
+shrinks, a multiplier on every set's turning speeds, a minimum turning speed
+(Hard turns from level 1) and the level the barrier appears from (Hard: 5).
+
+Each difficulty keeps its own top 8 scoreboard on the device. A score that
+makes the board asks for three initials, arcade style. Scores are saved in
+`user://matchit.cfg`; delete that file to reset everything.
+
 ## Project layout
 
 - `start_screen.tscn`, `Game_Over.tscn`: menus.

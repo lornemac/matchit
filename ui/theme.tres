@@ -82,6 +82,22 @@ corner_radius_top_right = 20
 corner_radius_bottom_right = 20
 corner_radius_bottom_left = 20
 
+[sub_resource type="StyleBoxFlat" id="Secondary_pressed"]
+content_margin_left = 24.0
+content_margin_top = 4.0
+content_margin_right = 24.0
+content_margin_bottom = 6.0
+bg_color = Color(1, 0.8, 0.01, 0.3)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 3
+border_color = Color(1, 0.8, 0.01, 1)
+corner_radius_top_left = 20
+corner_radius_top_right = 20
+corner_radius_bottom_right = 20
+corner_radius_bottom_left = 20
+
 [sub_resource type="StyleBoxFlat" id="Panel_card"]
 content_margin_left = 20.0
 content_margin_top = 14.0
@@ -141,4 +157,5 @@ SecondaryButton/constants/outline_size = 0
 SecondaryButton/font_sizes/font_size = 26
 SecondaryButton/styles/hover = SubResource("Secondary_hover")
 SecondaryButton/styles/normal = SubResource("Secondary_normal")
-SecondaryButton/styles/pressed = SubResource("Secondary_hover")
+SecondaryButton/styles/pressed = SubResource("Secondary_pressed")
+SecondaryButton/styles/hover_pressed = SubResource("Secondary_pressed")

@@ -37,9 +37,9 @@ anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 offset_left = 24.0
-offset_top = 70.0
+offset_top = 50.0
 offset_right = -24.0
-offset_bottom = -50.0
+offset_bottom = -36.0
 grow_horizontal = 2
 grow_vertical = 2
 theme_override_constants/separation = 14
@@ -57,7 +57,7 @@ fit_content = true
 scroll_active = false
 
 [node name="Board" type="Control" parent="VBoxContainer"]
-custom_minimum_size = Vector2(0, 200)
+custom_minimum_size = Vector2(0, 170)
 layout_mode = 2
 mouse_filter = 2
 script = ExtResource("3")
@@ -74,31 +74,35 @@ layout_mode = 2
 size_flags_vertical = 3
 mouse_filter = 2
 
+[node name="Difficulty" type="HBoxContainer" parent="VBoxContainer"]
+layout_mode = 2
+theme_override_constants/separation = 8
+alignment = 1
+
 [node name="Button" type="Button" parent="VBoxContainer"]
 custom_minimum_size = Vector2(220, 0)
 layout_mode = 2
 size_flags_horizontal = 4
 text = "Play"
 
-[node name="ColourBlindButton" type="Button" parent="VBoxContainer"]
+[node name="Options" type="HBoxContainer" parent="VBoxContainer"]
 layout_mode = 2
-size_flags_horizontal = 4
+theme_override_constants/separation = 8
+alignment = 1
+
+[node name="ColourBlindButton" type="Button" parent="VBoxContainer/Options"]
+layout_mode = 2
 theme_type_variation = &"SecondaryButton"
-theme_override_font_sizes/font_size = 20
+theme_override_font_sizes/font_size = 16
 toggle_mode = true
-text = "Colour-blind mode: off"
+text = "Colour-blind: off"
 
-[node name="BestPill" type="PanelContainer" parent="VBoxContainer"]
-visible = false
+[node name="ScoresButton" type="Button" parent="VBoxContainer/Options"]
 layout_mode = 2
-size_flags_horizontal = 4
-theme_type_variation = &"Pill"
-
-[node name="Best" type="Label" parent="VBoxContainer/BestPill"]
-layout_mode = 2
-theme_override_colors/font_color = Color(1, 0.8, 0.01, 1)
-text = "Best: 0"
-horizontal_alignment = 1
+theme_type_variation = &"SecondaryButton"
+theme_override_font_sizes/font_size = 16
+text = "High scores"
 
 [connection signal="pressed" from="VBoxContainer/Button" to="." method="_on_button_pressed"]
-[connection signal="toggled" from="VBoxContainer/ColourBlindButton" to="." method="_on_colour_blind_toggled"]
+[connection signal="toggled" from="VBoxContainer/Options/ColourBlindButton" to="." method="_on_colour_blind_toggled"]
+[connection signal="pressed" from="VBoxContainer/Options/ScoresButton" to="." method="_on_scores_pressed"]
