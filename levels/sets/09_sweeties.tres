@@ -16,4 +16,4 @@ segment_spin_speed = 40.0
 barrier = true
 barrier_spin_speed = 45.0
 intro_title = "Watch out!"
-intro_text = "A caterpillar crawls round the board the other way. Bump into it and your circle goes back to the middle."
+intro_text = "A caterpillar crawls round the timer. Get past it, or bump into it and your circle goes back to the middle."

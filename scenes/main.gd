@@ -22,9 +22,10 @@ const SEGMENT_GAP := 12.0
 const DIVIDER_WIDTH := 10.0
 ## Space kept between the board and the score card.
 const BOARD_BOTTOM_MARGIN := 8.0
-## The barrier: a bar that turns the opposite way to the segments on some levels
-## and knocks the circle back to the centre if it touches it.
-const BARRIER_INNER := 90.0
+## The barrier: a caterpillar that crawls round just outside the white centre
+## disc, the opposite way to the segments, and knocks the circle back to the
+## centre if it touches it. This is how far from the centre it crawls.
+const BARRIER_ORBIT := 122.0
 ## Roughly the circle's radius, for barrier collisions.
 const PLAYER_RADIUS := 26.0
 ## Size of the colour-blind symbols on the segments.
@@ -261,15 +262,9 @@ func _animate_board(delta: float) -> void:
 			_set_hovered(_segment_at(_player.global_position))
 	if _barrier_on():
 		_barrier_angle = fposmod(_barrier_angle - deg_to_rad(_barrier_speed()) * delta, TAU)
-		var dir := Vector2.from_angle(_barrier_angle)
-		var outer := minf(_half_board.x, _half_board.y) * 0.8
-		var from := _centre + dir * BARRIER_INNER
-		var to := _centre + dir * outer
-		_barrier.set_ends(from, to)
+		_barrier.set_orbit(_centre, BARRIER_ORBIT, _barrier_angle)
 		if _player.is_dragging() and not _busy:
-			var p: Vector2 = to_local(_player.global_position)
-			var nearest := Geometry2D.get_closest_point_to_segment(p, from, to)
-			if p.distance_to(nearest) < _barrier.RADIUS + PLAYER_RADIUS:
+			if _barrier.touches(to_local(_player.global_position), PLAYER_RADIUS):
 				_knock_back()
 
 
